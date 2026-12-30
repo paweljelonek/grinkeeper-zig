@@ -28,7 +28,7 @@ fn moveMouse(backend: *LinuxBackend) BackendError!void {
 test "every kind of input resets the idle time" {
     var environ = try testing.environ.createMap(testing.allocator);
     defer environ.deinit();
-    var backend: LinuxBackend = .init(testing.allocator, testing.io, &environ);
+    var backend: LinuxBackend = .init(testing.allocator, testing.io, &environ, ".zig-cache/portal-token");
     defer backend.deinit();
     errdefer std.debug.print("problem: {s}\n", .{backend.problem.slice()});
     try backend.prepare();

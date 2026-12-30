@@ -3,6 +3,8 @@
 test {
     _ = @import("about.zig");
     _ = @import("backend/linux.zig");
+    _ = @import("backend/portal.zig");
+    _ = @import("backend/wayland.zig");
     _ = @import("backend/x11.zig");
     _ = @import("config.zig");
     _ = @import("dbus.zig");
