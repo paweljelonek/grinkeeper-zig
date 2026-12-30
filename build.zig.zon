@@ -1,0 +1,15 @@
+.{
+    .name = .grinkeeper_zig,
+    .version = "0.1.0-experimental",
+    .minimum_zig_version = "0.17.0",
+    .paths = .{
+        "assets",
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "LICENSE",
+        "README.md",
+    },
+    .dependencies = .{},
+    .fingerprint = 0x6800c0ff6e00e87d,
+}
