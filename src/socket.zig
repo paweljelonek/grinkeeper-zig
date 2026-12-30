@@ -80,6 +80,20 @@ pub const Socket = struct {
         }
     }
 
+    /// Waits until there is something to read.
+    pub fn waitReadable(socket: Socket, timeout_ms: ?u64) Error!void {
+        var fds = [_]linux.pollfd{.{ .fd = socket.fd, .events = linux.POLL.IN, .revents = 0 }};
+        const timeout: i32 = if (timeout_ms) |ms| std.math.lossyCast(i32, ms) else -1;
+        while (true) {
+            const result = linux.poll(&fds, fds.len, timeout);
+            switch (linux.errno(result)) {
+                .SUCCESS => return if (result == 0) error.Timeout else {},
+                .INTR => {},
+                else => return error.ConnectionLost,
+            }
+        }
+    }
+
     /// Reads at least one byte.
     pub fn read(socket: Socket, buffer: []u8) Error!usize {
         while (true) {

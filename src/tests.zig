@@ -5,6 +5,8 @@ test {
     _ = @import("backend/linux.zig");
     _ = @import("backend/x11.zig");
     _ = @import("config.zig");
+    _ = @import("dbus.zig");
+    _ = @import("dbus/wire.zig");
     _ = @import("engine.zig");
     _ = @import("instance.zig");
     _ = @import("mailbox.zig");
