@@ -20,7 +20,7 @@ pub fn build(b: *std.Build) void {
             .optimize = optimize,
         }),
     });
-    exe.root_module.addOptions("options", options);
+    addResources(b, exe.root_module, options);
     b.installArtifact(exe);
 
     const run = b.addRunArtifact(exe);
@@ -48,9 +48,20 @@ fn addTests(
             .optimize = optimize,
         }),
     });
-    tests.root_module.addOptions("options", options);
+    addResources(b, tests.root_module, options);
     const run = b.addRunArtifact(tests);
     // The result depends on the desktop and not only on the sources.
     run.has_side_effects = true;
     b.step(name, description).dependOn(&run.step);
+}
+
+fn addResources(b: *std.Build, module: *std.Build.Module, options: *std.Build.Step.Options) void {
+    module.addOptions("options", options);
+    for ([_][2][]const u8{
+        .{ "app-icon", "assets/icon-256.png" },
+        .{ "tray-active-icon", "assets/tray-active.png" },
+        .{ "tray-paused-icon", "assets/tray-paused.png" },
+    }) |icon| {
+        module.addAnonymousImport(icon[0], .{ .root_source_file = b.path(icon[1]) });
+    }
 }

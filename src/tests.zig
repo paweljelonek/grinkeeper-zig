@@ -11,6 +11,7 @@ test {
     _ = @import("dbus.zig");
     _ = @import("dbus/wire.zig");
     _ = @import("engine.zig");
+    _ = @import("icon.zig");
     _ = @import("instance.zig");
     _ = @import("mailbox.zig");
     _ = @import("paths.zig");
