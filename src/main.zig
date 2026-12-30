@@ -1,12 +1,16 @@
 const std = @import("std");
 
 const about = @import("about.zig");
+const host = @import("host.zig");
+const InstanceLock = @import("instance.zig").InstanceLock;
+const Paths = @import("paths.zig").Paths;
 
 const usage = "Usage: grinkeeper-zig [--version | --help]";
 
 pub fn main(init: std.process.Init) !u8 {
     const args = try init.minimal.args.toSlice(init.arena.allocator());
     const arguments = args[1..];
+    if (arguments.len == 0) return runTray(init);
     if (arguments.len == 1) {
         const argument = arguments[0];
         if (is(argument, "--version") or is(argument, "-V")) {
@@ -18,6 +22,17 @@ pub fn main(init: std.process.Init) !u8 {
     }
     std.log.err("{s}", .{usage});
     return 1;
+}
+
+fn runTray(init: std.process.Init) !u8 {
+    const arena = init.arena.allocator();
+    const paths: Paths = try .forUser(arena, init.environ_map);
+    // Held until the process ends.
+    _ = try InstanceLock.acquire(init.io, paths.lock) orelse {
+        return printLine(init.io, about.name ++ " is already running");
+    };
+    try host.run(init.gpa, arena, init.io, init.environ_map, paths);
+    std.process.exit(0);
 }
 
 fn is(argument: []const u8, name: []const u8) bool {

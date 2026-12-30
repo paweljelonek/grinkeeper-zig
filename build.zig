@@ -23,7 +23,11 @@ pub fn build(b: *std.Build) void {
     addResources(b, exe.root_module, options);
     b.installArtifact(exe);
 
-    const run = b.addRunArtifact(exe);
+    // Runs the installed program and not the one in the cache, because "Launch at
+    // login" remembers its path.
+    const run = std.Build.Step.Run.create(b, "run");
+    run.addFileArg(.{ .relative = .{ .base = .install_prefix, .sub_path = "bin/grinkeeper-zig" } });
+    run.step.dependOn(b.getInstallStep());
     run.addPassthruArgs();
     b.step("run", "Build and start the app").dependOn(&run.step);
 
