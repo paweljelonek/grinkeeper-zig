@@ -10,6 +10,11 @@
         "LICENSE",
         "README.md",
     },
-    .dependencies = .{},
+    .dependencies = .{
+        .dvui = .{
+            .url = "git+https://github.com/david-vanderson/dvui#d0eacf1da17e60f96c882be73d621f63afe77d65",
+            .hash = "dvui-0.6.0-dev-AQFJmd5_BAEMyM6rLHYEIOrEhIUlJxKfeFTrQXLWA-DC",
+        },
+    },
     .fingerprint = 0x6800c0ff6e00e87d,
 }

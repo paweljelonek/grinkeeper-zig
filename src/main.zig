@@ -3,7 +3,9 @@ const std = @import("std");
 const about = @import("about.zig");
 const host = @import("host.zig");
 const InstanceLock = @import("instance.zig").InstanceLock;
+const ipc = @import("ipc.zig");
 const Paths = @import("paths.zig").Paths;
+const window = @import("ui/window.zig");
 
 const usage = "Usage: grinkeeper-zig [--version | --help]";
 
@@ -18,6 +20,14 @@ pub fn main(init: std.process.Init) !u8 {
         }
         if (is(argument, "--help") or is(argument, "-h")) {
             return printLine(init.io, usage);
+        }
+    }
+    // Used only by the tray process.
+    if (arguments.len == 2 and is(arguments[0], "--window")) {
+        if (std.meta.stringToEnum(ipc.WindowKind, arguments[1])) |kind| {
+            const arena = init.arena.allocator();
+            try window.run(init.gpa, arena, init.io, init.environ_map, kind);
+            std.process.exit(0);
         }
     }
     std.log.err("{s}", .{usage});

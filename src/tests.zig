@@ -22,4 +22,7 @@ test {
     _ = @import("socket.zig");
     _ = @import("text.zig");
     _ = @import("tray.zig");
+    _ = @import("ui/about.zig");
+    _ = @import("ui/settings.zig");
+    _ = @import("ui/theme.zig");
 }
