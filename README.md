@@ -58,9 +58,24 @@ dbus-run-session -- zig build test  # does not touch your desktop
 zig build test-input                # moves your mouse and presses Shift
 ```
 
-Without `dbus-run-session`, some of the D-Bus tests are skipped.
+Without `dbus-run-session`, some of the D-Bus tests are skipped. GitHub Actions
+runs all of these tests on every push to `develop` and `main`.
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how it works.
+## How it works
+
+The tray process owns the settings, the tray icon and the thread that simulates
+input. Each window is a separate process of the same program, so no GUI memory
+is used while the windows are closed.
+
+| Session | Idle time | Input |
+|---|---|---|
+| X11 | MIT-SCREEN-SAVER | XTEST |
+| Wayland, wlroots | `ext-idle-notify-v1` | `wlr-virtual-pointer`, `virtual-keyboard` |
+| Wayland, GNOME / KDE | `ext-idle-notify-v1` or Mutter `IdleMonitor` | RemoteDesktop portal |
+
+The tray process speaks the X11, Wayland and D-Bus protocols directly, without
+their C libraries. Only local X11 displays are supported. The windows use
+[dvui](https://github.com/david-vanderson/dvui) on SDL3.
 
 ## License
 
