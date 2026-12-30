@@ -2,6 +2,7 @@
 
 test {
     _ = @import("about.zig");
+    _ = @import("app.zig");
     _ = @import("autostart.zig");
     _ = @import("backend/linux.zig");
     _ = @import("backend/portal.zig");
@@ -13,6 +14,7 @@ test {
     _ = @import("engine.zig");
     _ = @import("icon.zig");
     _ = @import("instance.zig");
+    _ = @import("ipc.zig");
     _ = @import("mailbox.zig");
     _ = @import("paths.zig");
     _ = @import("runner.zig");
