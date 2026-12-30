@@ -1,0 +1,46 @@
+name: Tests
+
+on:
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
+        with:
+          version: 0.17.1
+      - name: Install desktops for the tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends dbus-daemon sway xauth xkb-data xvfb
+      - name: Format
+        run: zig fmt --check build.zig src
+      # Tries again, because the servers of the packages sometimes fail. Unlike
+      # --fetch, --list-steps also downloads the lazy dependencies.
+      - name: Download dependencies
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            timeout 300 zig build --list-steps && exit
+            echo "Attempt $attempt failed"
+            .github/fetch-libdecor.sh || true
+            sleep 30
+          done
+          exit 1
+      - name: Build
+        run: zig build
+      - name: Unit tests
+        run: dbus-run-session -- zig build test --summary all
+      - name: Input tests on X11
+        run: dbus-run-session -- xvfb-run -a zig build test-input --summary all
+      - name: Input tests on Wayland (Sway)
+        run: dbus-run-session -- .github/sway-run.sh zig build test-input --summary all
