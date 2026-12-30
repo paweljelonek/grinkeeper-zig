@@ -2,11 +2,14 @@
 
 test {
     _ = @import("about.zig");
+    _ = @import("backend/linux.zig");
+    _ = @import("backend/x11.zig");
     _ = @import("config.zig");
     _ = @import("engine.zig");
     _ = @import("instance.zig");
     _ = @import("mailbox.zig");
     _ = @import("paths.zig");
     _ = @import("runner.zig");
+    _ = @import("socket.zig");
     _ = @import("text.zig");
 }
